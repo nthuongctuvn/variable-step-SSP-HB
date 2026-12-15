@@ -1,0 +1,8 @@
+{
+  "configs/table_k2_s8_p5_fine_pol.json": "b647a15ac505863f0f6146c75a5890783bfe904085c0372f58d4b5b91b628340",
+  "configs/table_k2_s7_p5_fine_pol.json": "10d6305d87f8af2cd89af452a56683439a7d14f7ab30ae52de8334b0a832f0d4",
+  "configs/table_k2_s78_p5_mix.json": "7e6bb0c78e5d3f329ee2857b721b91a983c4d0de847442afb6150cb7a1478e3a",
+  "configs/optimization_seeds/table_k2_s7_p5_fine_pol_v1.json": "f84a8fbf70ca867f0fd8279ea39fe20f6a10d7d74dec29fec22cb6cd733060d5",
+  "configs/optimization_seeds/table_k2_s8_p5_fine_pol_v1.json": "1ceb12ef671d1d811b95f1584550e719726ae7fe9936fbcccb5a5df017e86f05",
+  "configs/experiment_plan.json": "75032d647b67436065e18fc807310acf67795e0e2539d7cd32b209ecee2adda2"
+}

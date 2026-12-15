@@ -1,0 +1,195 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,caption,float}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\emergencystretch=2em
+\begin{document}
+{\LARGE\bfseries Supplementary information\par}
+\vspace{5pt}
+{\large Variable step-size strong stability preserving Hermite--Birkhoff methods of order five\par}
+\vspace{5pt}
+Huong Nguyen-Thu, Chi Tam Nguyen, Huan Cong Tran$^{*}$\par
+{\small $^{*}$Corresponding author: \href{mailto:m26622502@edu.kit.ac.jp}{m26622502@edu.kit.ac.jp}. Faculty of Information and Human Sciences, Kyoto Institute of Technology, Kyoto, Japan.\par}
+\hrule\vspace{6pt}
+This document accompanies the manuscript. Tables S1--S3 provide the verification data cited in the paper. Tables S4--S7 and Figures S1--S8 provide further numerical evidence. The coefficient inputs, reproduction scripts, and supplementary materials are organized in the project repository: \url{https://github.com/nthuongctuvn/variable-step-SSP-HB}.
+\section*{S1. Canonical coefficients and optimization}
+The authoritative inputs are the three canonical JSON files in the \texttt{configs/} directory of the repository. Parse their numerical values as IEEE binary64 numbers, then convert to exact rational numbers for the algebraic checks. The canonical representation is tagged \nolinkurl{canonical-binary64-dyadic-v1}. The nonnegative canonical weights have denominator $2^{52}$ and exact unit row sums. The derived $S,T$ matrices in the files are rounded caches. The residuals below measure order conditions; exact normalization of the weights does not imply exact order conditions.
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Canonical extrema and outward-rounded bounds. Values are rounded for display; full precision is retained in the verification data.}
+\begin{tabular}{lrrrrr}\toprule
+Table & $\max|T_{ij}|$ & $\beta$ bound & $\min\theta_1$ & $\max\theta_1$ & \shortstack{Max. order\\residual} \\ \midrule
+HB7 & 0.3859019480 & 0.386 & 0.0055468601 & 0.2599141093 & $7.162\times10^{-15}$ \\
+HB8 & 0.3540370159 & 0.355 & 0.0048575366 & 0.2439819620 & $8.812\times10^{-15}$ \\
+Mixed & 0.3673064186 & 0.368 & 0.0112223741 & 0.2439819620 & $8.812\times10^{-15}$ \\
+\bottomrule\end{tabular}
+\end{table}
+The common interval $[0.0048,0.26]$ contains all $\theta_1$ values. The largest independently evaluated normalized rooted-tree residual across 36 entries is $8.8122\times10^{-15}$. The exact row residual is zero. The original numerical estimate before the conservative margin is stored under the JSON key \texttt{C\_estimate\_B}.
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Descriptive statistics of the 96 multi-start candidates (16 per stage--ratio pair). SD is the population standard deviation. Gain is relative to the continuation value after retaining the better candidate.}
+\begin{tabular}{rrrrrrr}\toprule
+$s$ & $q$ & Min. & Median & Max. & SD & Gain (\%) \\ \midrule
+7 & 0.5 & 1.609660 & 2.126771 & 2.132596 & 0.139166 & 0.281 \\
+7 & 0.625 & 1.995787 & 2.543977 & 2.546450 & 0.166153 & 0.225 \\
+7 & 0.75 & 1.597205 & 2.790111 & 2.813903 & 0.289424 & 0.831 \\
+8 & 0.5 & 1.771237 & 2.172817 & 2.619995 & 0.263838 & 7.734 \\
+8 & 0.625 & 2.328114 & 2.749989 & 2.776860 & 0.111088 & 0.000 \\
+8 & 0.75 & 2.562387 & 3.089649 & 3.121235 & 0.140248 & 1.456 \\
+\bottomrule\end{tabular}
+\end{table}
+The six pairs in Table S2 are the targeted multi-start experiments, not all 24 stage--ratio pairs. The 96 recorded candidates satisfy the numerical feasibility tests; they do not certify global optimality. The continuation coefficients, polished values, and individual candidate checks are provided in the repository under \texttt{data/}. The reproduction code repeats the seeded searches from the supplied continuation inputs without changing the released tables used for the numerical tests.
+\clearpage
+\section*{S2. Polynomial multistep baselines}
+At equal step sizes, the nonzero weights are shown in Table S3. The indices are one-based, with index 1 denoting the newest stored state. For the normalized history nodes $x_i=1-i$, the method satisfies
+\[
+\sum_i\alpha_i=1,\qquad
+\sum_i\bigl(\alpha_i x_i^j+j\beta_i x_i^{j-1}\bigr)=1,\quad j=1,\ldots,5.
+\]
+The support and shared slack parameter are $\{1,4,5,8\}$ and $2433/353$ for POLY85, taken from Example 6.3 of Mohammadi et al. (2019); for POLY105 they are $\{1,5,6,10\}$ and $354377/100000$, derived from the ten-step, fifth-order fixed-step LP seed. Independent rational interpolation and moment-system checks agree on ten histories per formula.
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Nonzero equal-step polynomial weights. All other weights are zero; printed coefficients are rounded and should not be used instead of the construction code.}
+\begin{tabular}{lrrr}\toprule
+Method & $i$ & $\alpha_i$ & $\beta_i$ \\ \midrule
+POLY85 & 1 & 0.31171207550332 & 2.14843736047106 \\
+POLY85 & 4 & 0.11032216339633 & 0.76037910352201 \\
+POLY85 & 5 & 0.21447699731997 & 1.47825080589089 \\
+POLY85 & 8 & 0.36348876378038 & 0.34622855604757 \\
+POLY105 & 1 & 0.54229877758724 & 1.92178422024542 \\
+POLY105 & 5 & 0.33833330616151 & 1.19897542037597 \\
+POLY105 & 6 & 0.02330535432608 & 0.08258881550012 \\
+POLY105 & 10 & 0.09606256192517 & 0.13107459748144 \\
+\bottomrule\end{tabular}
+\end{table}
+At equal steps, $C_{\rm eff}=\min_{i:\beta_i>0}\alpha_i/\beta_i$ because one new RHS evaluation is used per ordinary multistep update. The resulting coefficients are $0.14508781183872946$ (POLY85) and $0.28218505068065824$ (POLY105). The LP seed value is $0.28218507766723633$. The numerical checks do not assert positivity for all possible step histories.
+\section*{S3. Additional numerical results}
+Total PDE error and temporal error must be distinguished. The latter uses a same-grid semidiscrete reference. The empirical resolution indicator is not a rigorous bound. Asterisks in Tables S4--S6 mark temporal errors at or below that indicator. The threshold tables minimize RHS over sampled configurations, without interpolation.
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Smooth advection at $\sigma=0.9$. Total error is measured against the exact PDE cell averages; temporal error against the semidiscrete reference.}
+\begin{tabular}{rlrrr}\toprule
+$N$ & Method & RHS & Total error & Temporal error \\ \midrule
+100 & SSPRK(10,4) & 809 & $8.227\times10^{-7}$ & $8.618\times10^{-7}$ \\
+100 & HB-VSS & 1057 & $3.688\times10^{-8}$ & $9.589\times10^{-8}$ \\
+100 & LMM-LP & 1815 & $1.307\times10^{-7}$ & $1.607\times10^{-9}$ \\
+100 & POLY85 & 3188 & $1.304\times10^{-7}$ & $2.502\times10^{-11}$ \\
+100 & POLY105 & 1817 & $1.313\times10^{-7}$ & $3.266\times10^{-9}$ \\
+400 & SSPRK(10,4) & 2971 & $1.770\times10^{-9}$ & $1.811\times10^{-9}$ \\
+400 & HB-VSS & 4101 & $2.393\times10^{-11}$ & $1.139\times10^{-10}$ \\
+400 & LMM-LP & 6908 & $1.276\times10^{-10}$ & $1.708\times10^{-12}$ \\
+400 & POLY85 & 12413 & $1.275\times10^{-10}$ & $2.199\times10^{-14}$$^*$ \\
+400 & POLY105 & 6427 & $1.266\times10^{-10}$ & $9.744\times10^{-13}$ \\
+\bottomrule\end{tabular}
+\end{table}
+\clearpage
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Minimum sampled RHS counts for temporal-error thresholds on smooth advection, $N=100$. Dashes indicate no qualifying sampled configuration.}
+\begin{tabular}{lrrrrr}\toprule
+Threshold & SSPRK(10,4) & HB-VSS & LMM-LP & POLY85 & POLY105 \\ \midrule
+$1\times10^{-6}$ & 809 & 1013 & 1676 & 2937 & 1749 \\
+$1\times10^{-7}$ & 1341 & 1057 & 1676 & 2937 & 1749 \\
+$1\times10^{-8}$ & 2671 & 1861 & 1676 & 2937 & 1749 \\
+$1\times10^{-9}$ & 5341 & 3693 & 2300 & 2937 & 2237 \\
+$1\times10^{-10}$ & -- & 7349 & 3173 & 2937 & 2948 \\
+$1\times10^{-11}$ & -- & 7349 & 6229 & 4067 & 5794 \\
+\bottomrule\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Minimum sampled RHS counts for temporal-error thresholds on smooth advection, $N=400$. Dashes indicate no qualifying sampled configuration.}
+\begin{tabular}{lrrrrr}\toprule
+Threshold & SSPRK(10,4) & HB-VSS & LMM-LP & POLY85 & POLY105 \\ \midrule
+$1\times10^{-9}$ & 3811 & 3798 & 6353 & 11409$^*$ & 5910 \\
+$1\times10^{-10}$ & 10671 & 5268 & 6353 & 11409$^*$ & 5910 \\
+$1\times10^{-11}$ & 21341 & 7349 & 6353 & 11409$^*$ & 5910 \\
+$1\times10^{-12}$ & 21341 & 14645 & 8848 & 11409$^*$ & 6427 \\
+$1\times10^{-13}$ & -- & -- & -- & 11409$^*$ & 11489$^*$ \\
+\bottomrule\end{tabular}
+\end{table}
+For screening in Tables S5 and S6, the maximum of the measured temporal error and the empirical resolution indicator is used. A selected unresolved point is not an accuracy certificate. On both grids the reference differences and the maximum-step refinement differences are at most $5.1\times10^{-15}$ in the mean absolute norm. Full error vectors are recoverable from the saved final states and references in the repository under \texttt{data/}.
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Temporal mean absolute errors for ratio-set sensitivity on smooth advection, $\sigma=0.9$.}
+\begin{tabular}{rrrrr}\toprule
+$N$ & $Q_3$ & $Q_5$ & $Q_7$ & $Q_{12}$ \\ \midrule
+50 & $1.442\times10^{-6}$ & $2.303\times10^{-6}$ & $6.770\times10^{-7}$ & $1.751\times10^{-6}$ \\
+100 & $1.085\times10^{-7}$ & $1.804\times10^{-7}$ & $9.316\times10^{-8}$ & $9.589\times10^{-8}$ \\
+200 & $7.447\times10^{-9}$ & $3.628\times10^{-9}$ & $3.630\times10^{-9}$ & $3.629\times10^{-9}$ \\
+\bottomrule\end{tabular}
+\end{table}
+The associated total and spatial errors, cancellation indicators, and empirical resolution values are in the repository under \texttt{data/}. At $N=50$ and $100$, $Q_7$ has lower temporal error than $Q_{12}$; the three larger tables give nearly equal errors at $N=200$. The table is a sensitivity study, not an optimization of ratio locations.
+\clearpage
+\section*{S4. Additional figures}
+\begin{figure}[H]\centering
+\includegraphics[width=.49\textwidth]{figures/advection_100_total.pdf}\hfill
+\includegraphics[width=.49\textwidth]{figures/advection_400_total.pdf}
+\caption{Total PDE error versus RHS evaluations on smooth advection, $N=100$ (left) and $N=400$ (right). The horizontal line is the spatial error against the PDE solution. Temporal work--precision is reported separately in the main paper.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.79\textwidth]{figures/hb_cancellation.pdf}
+\caption{Cancellation indicator for HB-VSS over the sampled safety factors. Large values indicate substantial cancellation in the mean absolute norm.}
+\end{figure}
+\clearpage
+\begin{figure}[H]\centering
+\includegraphics[width=.79\textwidth]{figures/pme_matched_cpu.pdf}
+\caption{Matched-threshold CPU times for porous medium, $N=64$. Bars are medians and error bars span the three serial repeats. No sampled SSPRK configuration qualifies at $10^{-11}$.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.79\textwidth]{figures/B94_multistart.pdf}
+\caption{Distribution of the sixteen candidates for each of six stage--ratio pairs. Horizontal marks denote continuation coefficients and diamonds denote retained coefficients after polishing.}
+\end{figure}
+\clearpage
+\begin{figure}[H]\centering
+\includegraphics[width=.79\textwidth]{figures/B94_ratio_ablation.pdf}
+\caption{Relative RHS change of the restricted ratio sets with respect to $Q_{12}$ across thirteen tested configurations.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.79\textwidth]{figures/B94_ratio_histogram.pdf}
+\caption{Accepted HB ratio frequencies for the three displayed cases: smooth advection, porous medium, and the upward FE-limit jump, with $\sigma=0.9$. This is not an aggregate histogram over all thirteen configurations.}
+\end{figure}
+\clearpage
+\begin{figure}[H]\centering
+\includegraphics[width=.79\textwidth]{figures/B94_ablation_temporal.pdf}
+\caption{Temporal errors on smooth advection for the four ratio sets at $\sigma=0.9$.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.79\textwidth]{figures/B94_jump_up200_steps.pdf}
+\caption{Accepted steps and recorded input FE bounds for the upward FE-limit jump. The HB input screen is not a substitute for the internal-stage checks.}
+\end{figure}
+\clearpage
+\section*{S5. Repository organization and reproduction}
+The project repository is \url{https://github.com/nthuongctuvn/variable-step-SSP-HB}. The files are organized directly in the following directories, relative to the repository root.
+\begin{center}\small
+\begin{tabular}{p{.30\textwidth}p{.62\textwidth}}\toprule
+Path & Contents \\\midrule
+\texttt{README.md} & Installation, experiment commands, and table/figure mapping \\
+\texttt{requirements.txt} & Python dependencies \\
+\texttt{run\_all.py} & Reproduction entry point and experiment groups \\
+\texttt{configs/} & Canonical coefficient tables, experiment parameters, optimization seeds, and input hashes \\
+\texttt{code/} & Time integrators, spatial discretizations, and coefficient construction routines \\
+\texttt{audit/} & Coefficient verification, convergence, and numerical experiments \\
+\texttt{b91/}, \texttt{b91\_final/} & Polynomial multistep comparisons, temporal errors, and serial timing \\
+\texttt{b93/}, \texttt{b94/} & Retry-policy and ratio-set sensitivity \\
+\texttt{analysis/} & Scripts generating main and supplementary table data and figures \\
+\texttt{supplementary/} & Supplementary information \\
+\texttt{data/} & Optional recorded numerical data for comparison, grouped by experiment \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Coefficient inputs.} The three authoritative JSON files in \texttt{configs/} are:
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\item \nolinkurl{table_k2_s7_p5_fine_pol.json}
+\item \nolinkurl{table_k2_s8_p5_fine_pol.json}
+\item \nolinkurl{table_k2_s78_p5_mix.json}
+\end{itemize}
+They contain \texttt{q}, \texttt{C} (the conservative parameter $r$), \texttt{Ceff}, \texttt{C\_estimate\_B}, \texttt{P,Q,S,T}, and numerical order residuals. The mixed table also contains \texttt{s\_used}. The canonical weights and $r$ are authoritative; the rounded $S,T$ matrices are auxiliary. The optimization inputs are in \texttt{configs/optimization\_seeds/}.
+
+\textbf{Reproduction.} Follow the installation instructions in \texttt{README.md}, then execute \texttt{python run\_all.py --stage verify} and \texttt{python smoke\_test.py} for verification and small-grid tests. The command \texttt{python run\_all.py --jobs 16} runs the full workflow, including reference generation, optimization, and analysis. Serial timing is performed with one worker and one numerical-library thread. The worker count may be adjusted to the available resources. Recorded data under \texttt{data/} are optional; the workflow generates its own numerical results. CPU measurements and nonlinear-optimization outcomes can vary with software and hardware.
+\end{document}
